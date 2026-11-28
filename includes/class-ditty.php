@@ -255,6 +255,9 @@ class Ditty {
 
     require_once DITTY_DIR . 'includes/class-ditty-render.php';
 
+		// Ditty One notice and update hold. Loaded everywhere: automatic updates run from cron.
+		require_once DITTY_DIR . 'includes/admin/v4.php';
+
 		if ( is_admin() ) {
 			if ( ! class_exists( 'Ditty_Plugin_Updater' ) ) {
 				require_once DITTY_DIR . 'includes/admin/Ditty_Plugin_Updater.php';

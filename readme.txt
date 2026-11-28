@@ -5,7 +5,7 @@ Tags: responsive slider, content slider, post slider, news ticker, post ticker
 Requires at least: 6.2
 Requires PHP: 7.4
 Tested up to: 7.1.4
-Stable tag: 3.1.74
+Stable tag: 3.1.75
 License: GPL2
 
 Ditty offers a range of content display options, including its signature news ticker and customizable layouts.
@@ -76,7 +76,7 @@ The Ditty interface is intuitive and easy to navigate, making managing your cont
 
 ## SEO Friendly
 
-Ditty is built with SEO best practices in mind. With CSS and HTML editing options, you can customize your Ditties to match the style of your website, without compromising on SEO. Not only will you be able to customize your content with SEO in mind, but the plugin files are clean and won't bog down your website with bloated code.
+Ditty is built with SEO best practices in mind. With CSS and HTML editing options, you can customize your Dittys to match the style of your website, without compromising on SEO. Not only will you be able to customize your content with SEO in mind, but the plugin files are clean and won't bog down your website with bloated code.
 
 ## Extensions
 
@@ -135,8 +135,14 @@ Please report security bugs found in the source code of the Ditty plugin through
 
 == Changelog ==
 
+= 3.1.75 [unreleased] =
+* Added a notice about Ditty One, the next version of Ditty, with a report of what carries over on this site
+* The update to Ditty One is held back until the site owner allows it
+* Added filters that let Ditty One take over Dittys once they are switched over to it
+* Fixed a fatal error with Ditty Pro 1.0.2
+
 = 3.1.74 [2026-11-16] =
-* Security fix: hide password protected Dittys and password protected posts from public displays
+* Security fix: hide password protected Dittys and password protected posts from public displays. Props Respect.
 * Fixed a PHP warning in the admin for users who can't access the Ditty menu
 
 = 3.1.73 [2026-11-09] =
@@ -154,7 +160,7 @@ Please report security bugs found in the source code of the Ditty plugin through
 * Security fix: sanitize custom display settings and block protected keys passed via shortcodes, blocks and AJAX
 
 = 3.1.70 [2026-09-21] =
-* Security fix: restrict layout tag wrapper elements to an allowlist of safe HTML elements
+* Security fix: restrict layout tag wrapper elements to an allowlist of safe HTML elements. Props Paul Serban (LazyTitan).
 
 = 3.1.69 [2026-08-22] =
 * Security fix: require the `manage_ditty_settings` capability for extension license AJAX actions
@@ -1151,5 +1157,8 @@ Please report security bugs found in the source code of the Ditty plugin through
 * Initial upload of Ditty News Ticker - a multi-functional data display plugin.
 
 == Upgrade Notice ==
+
+= 4.0.0 =
+Ditty is now Ditty One, a rewrite. Your Dittys are converted automatically and your Ditty 3 data is kept, but custom layouts don't carry over. Read the migration guide before updating, or install Ditty Classic to stay on Ditty 3.
 
 Security and bug fixes
