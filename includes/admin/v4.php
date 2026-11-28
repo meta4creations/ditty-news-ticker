@@ -148,8 +148,7 @@ function ditty_v4_compat_report() {
 		'google_sheets'   => __( 'Google Sheets', 'ditty-news-ticker' ),
 	);
 	$paid    = array( 'post' );
-	$rebuild = array( 'google_sheets' );
-	$dropped = array( 'facebook_post' );
+	$dropped = array( 'facebook_post', 'google_sheets' );
 
 	$table = $wpdb->prefix . 'ditty_items';
 	$types = $wpdb->get_results( "SELECT item_type, COUNT(*) AS total FROM {$table} WHERE parent_id = 0 GROUP BY item_type", ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
@@ -160,9 +159,6 @@ function ditty_v4_compat_report() {
 		$line = sprintf( __( '%1$s items (%2$d)', 'ditty-news-ticker' ), $label, (int) $row['total'] );
 		if ( in_array( $type, $dropped, true ) || ! isset( $labels[ $type ] ) ) {
 			$report['lost'][] = $line;
-		} elseif ( in_array( $type, $rebuild, true ) ) {
-			/* translators: %s: item type and count */
-			$report['changes'][] = sprintf( __( '%s are not converted. Ditty One has a Google Sheets source, so rebuild these feeds with it after connecting your Google account.', 'ditty-news-ticker' ), $line );
 		} elseif ( in_array( $type, $paid, true ) ) {
 			/* translators: %s: item type and count */
 			$report['changes'][] = sprintf( __( '%s need the paid Ditty One Pro plugin', 'ditty-news-ticker' ), $line );
@@ -222,7 +218,7 @@ function ditty_v4_notice() {
 	<div class="notice notice-warning">
 		<p><strong><?php esc_html_e( 'Ditty One is a new plugin, and it replaces this one as an update.', 'ditty-news-ticker' ); ?></strong></p>
 		<p>
-			<?php esc_html_e( 'Ditty One converts the Dittys on this site and keeps them where you placed them, but it works differently and not everything carries over. Facebook, Instagram, Images, Posts, RSS, Threads, XML and the Ditty Pro grid are built into Ditty One. Spreadsheets feeds need to be rebuilt with the Google Sheets source in Ditty One, and Ditty Pro item scheduling has no equivalent. Every Ditty 3 extension stops being used.', 'ditty-news-ticker' ); ?>
+			<?php esc_html_e( 'Ditty One converts the Dittys on this site and keeps them where you placed them, but it works differently and not everything carries over. Facebook, Instagram, Images, Posts, RSS, Threads, XML and the Ditty Pro grid are built into Ditty One. Spreadsheets feeds and Ditty Pro item scheduling have no equivalent yet, so keep those Dittys on Ditty Classic. Every Ditty 3 extension stops being used.', 'ditty-news-ticker' ); ?>
 			<?php
 			if ( $allowed ) {
 				esc_html_e( 'You have allowed the update, so it installs like any other.', 'ditty-news-ticker' );
