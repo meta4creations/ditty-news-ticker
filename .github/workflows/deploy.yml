@@ -106,6 +106,9 @@ jobs:
           live=$(tail -n 1 live.txt | tr -d '\r')
           echo "Live version: $live (repo: $version)"
           [ "$live" = "$version" ] || { echo "::error::Live reports $live, expected $version."; exit 1; }
-          code=$(curl -s -o /dev/null -w '%{http_code}' -L "https://www.metaphorcreations.com/?deploy-check=$GITHUB_RUN_ID")
+          # Requested from the server itself: SiteGround answers GitHub's runners
+          # with a 202 bot challenge, which says nothing about the site.
+          code=$(ssh -i ~/.ssh/deploy_key -p "$SG_PORT" "$SG_USER@$SG_HOST" \
+            "curl -s -o /dev/null -w '%{http_code}' -L 'https://www.metaphorcreations.com/?deploy-check=$GITHUB_RUN_ID'")
           echo "Home page returned $code"
           [ "$code" = "200" ] || { echo "::error::The home page returned $code after deploying."; exit 1; }
