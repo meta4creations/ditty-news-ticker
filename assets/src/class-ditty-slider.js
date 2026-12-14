@@ -181,6 +181,34 @@
       if (this.settings.touchSwipe) {
         delete Hammer.defaults.cssProps.userSelect;
         var hammertime = new Hammer($contents[0]);
+
+        // Let a mouse drag reach Hammer: otherwise the browser starts
+        // dragging the image or link under the cursor and the swipe is lost.
+        $contents.on("dragstart", function (e) {
+          e.preventDefault();
+        });
+
+        // A drag that ends over a link would also click it. Ignore the click
+        // that ends a swipe, so swiping a slide doesn't open its link.
+        var swiped = false;
+        hammertime.on("panstart", function () {
+          swiped = true;
+        });
+        $contents[0].addEventListener(
+          "click",
+          function (e) {
+            if (swiped) {
+              e.preventDefault();
+              e.stopPropagation();
+            }
+            swiped = false;
+          },
+          true
+        );
+        $contents.on("mousedown touchstart", function () {
+          swiped = false;
+        });
+
         hammertime.on("swipe", function (e) {
           switch (e.direction) {
             case 2:

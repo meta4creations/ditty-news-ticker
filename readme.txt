@@ -136,8 +136,7 @@ Please report security bugs found in the source code of the Ditty plugin through
 == Changelog ==
 
 = 3.1.75 [unreleased] =
-* Added a notice about Ditty One, the next version of Ditty, with a report of what carries over on this site
-* The update to Ditty One is held back until the site owner allows it
+* Sliders, Lists and Grids with paging can now be swiped with a mouse drag as well as touch; a swipe no longer opens the link under it
 * Added filters that let Ditty One take over Dittys once they are switched over to it
 * Fixed a fatal error with Ditty Pro 1.0.2
 * Extension links on the Extensions screen now say they came from the plugin (UTM tags), so the store can tell which sales they lead to
