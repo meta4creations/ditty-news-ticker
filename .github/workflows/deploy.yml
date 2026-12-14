@@ -1,0 +1,111 @@
+name: Deploy to metaphorcreations.com
+
+# Every push to master deploys Ditty to metaphorcreations.com.
+#
+# The files deployed are exactly what a release zip contains: `git archive`
+# leaves out everything marked export-ignore in .gitattributes.
+#
+# Repo secrets: SG_SSH_KEY, SG_KNOWN_HOSTS, SG_HOST, SG_PORT, SG_USER and
+# SG_PLUGIN_PATH (ending in /ditty-news-ticker).
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+env:
+  PLUGIN: ditty-news-ticker
+
+concurrency:
+  group: deploy-ditty-news-ticker
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # Guards manual "Run workflow" from another branch too.
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Fail early, with a clear message, when a secret is missing (rather
+      # than deploying with half a configuration).
+      - name: Check settings
+        env:
+          SG_SSH_KEY: ${{ secrets.SG_SSH_KEY }}
+          SG_KNOWN_HOSTS: ${{ secrets.SG_KNOWN_HOSTS }}
+          SG_HOST: ${{ secrets.SG_HOST }}
+          SG_PORT: ${{ secrets.SG_PORT }}
+          SG_USER: ${{ secrets.SG_USER }}
+          SG_PLUGIN_PATH: ${{ secrets.SG_PLUGIN_PATH }}
+        run: |
+          missing=""
+          for name in SG_SSH_KEY SG_KNOWN_HOSTS SG_HOST SG_PORT SG_USER SG_PLUGIN_PATH; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          [ -z "$missing" ] || { echo "Missing repo secrets:$missing"; exit 1; }
+          case "$SG_PLUGIN_PATH" in
+            */$PLUGIN) ;;
+            *) echo "SG_PLUGIN_PATH must end in /$PLUGIN"; exit 1 ;;
+          esac
+
+      - name: Configure SSH
+        env:
+          SG_SSH_KEY: ${{ secrets.SG_SSH_KEY }}
+          SG_KNOWN_HOSTS: ${{ secrets.SG_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SG_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$SG_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      # Same files as a release zip. Built assets and vendor folders are
+      # committed, so no build step is needed.
+      - name: Package plugin
+        run: |
+          mkdir -p "$RUNNER_TEMP/dist"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/dist"
+
+      # Mirrors the package into the plugin folder only. --delete removes files
+      # from the server plugin folder that aren't in the package; nothing
+      # outside it is touched.
+      - name: Sync plugin
+        env:
+          SG_HOST: ${{ secrets.SG_HOST }}
+          SG_PORT: ${{ secrets.SG_PORT }}
+          SG_USER: ${{ secrets.SG_USER }}
+          SG_PLUGIN_PATH: ${{ secrets.SG_PLUGIN_PATH }}
+        run: |
+          rsync -az --delete \
+            -e "ssh -i ~/.ssh/deploy_key -p $SG_PORT" \
+            "$RUNNER_TEMP/dist/" "$SG_USER@$SG_HOST:$SG_PLUGIN_PATH/"
+
+      - name: Purge SiteGround cache
+        env:
+          SG_HOST: ${{ secrets.SG_HOST }}
+          SG_PORT: ${{ secrets.SG_PORT }}
+          SG_USER: ${{ secrets.SG_USER }}
+          SG_PLUGIN_PATH: ${{ secrets.SG_PLUGIN_PATH }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -p "$SG_PORT" "$SG_USER@$SG_HOST" \
+            "cd \"$SG_PLUGIN_PATH/../../..\" && wp sg purge" || echo "Cache purge skipped"
+
+      # Fails the run if the site is erroring or the plugin is no longer active.
+      # Plugins and themes are loaded here on purpose, so a fatal error in the
+      # new code shows up; PHP notices on the server are ignored.
+      - name: Check the site
+        env:
+          SG_HOST: ${{ secrets.SG_HOST }}
+          SG_PORT: ${{ secrets.SG_PORT }}
+          SG_USER: ${{ secrets.SG_USER }}
+          SG_PLUGIN_PATH: ${{ secrets.SG_PLUGIN_PATH }}
+        run: |
+          version=$(grep -m1 -E '^[[:space:]*]*Version:' "$PLUGIN.php" | sed -E 's/.*Version:[[:space:]]*//' | tr -d '\r')
+          ssh -i ~/.ssh/deploy_key -p "$SG_PORT" "$SG_USER@$SG_HOST" \
+            "cd \"$SG_PLUGIN_PATH/../../..\" && wp plugin is-active $PLUGIN 2>/dev/null && wp plugin get $PLUGIN --field=version 2>/dev/null | tail -n 1" \
+            > live.txt || { echo "::error::$PLUGIN is not active on metaphorcreations.com (or WordPress failed to load)."; exit 1; }
+          live=$(tail -n 1 live.txt | tr -d '\r')
+          echo "Live version: $live (repo: $version)"
+          [ "$live" = "$version" ] || { echo "::error::Live reports $live, expected $version."; exit 1; }
+          code=$(curl -s -o /dev/null -w '%{http_code}' -L "https://www.metaphorcreations.com/?deploy-check=$GITHUB_RUN_ID")
+          echo "Home page returned $code"
+          [ "$code" = "200" ] || { echo "::error::The home page returned $code after deploying."; exit 1; }

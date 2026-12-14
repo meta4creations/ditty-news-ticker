@@ -10,3 +10,4 @@
 /assets/package-lock.json export-ignore
 /assets/webpack.config.js export-ignore
 /includes/mtphr-settings-git/.gitignore export-ignore
+/.github export-ignore
