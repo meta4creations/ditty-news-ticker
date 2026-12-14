@@ -140,6 +140,7 @@ Please report security bugs found in the source code of the Ditty plugin through
 * The update to Ditty One is held back until the site owner allows it
 * Added filters that let Ditty One take over Dittys once they are switched over to it
 * Fixed a fatal error with Ditty Pro 1.0.2
+* Extension links on the Extensions screen now say they came from the plugin (UTM tags), so the store can tell which sales they lead to
 
 = 3.1.74 [2026-11-16] =
 * Security fix: hide password protected Dittys and password protected posts from public displays. Props Respect.

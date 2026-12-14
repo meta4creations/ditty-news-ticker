@@ -328,6 +328,15 @@ function ditty_extensions() {
 			'url' 		=> 'https://www.metaphorcreations.com/downloads/ditty-rss-ticker/',
 		),
 	);
+	// Tag the store links so metaphorcreations.com can credit the sales they lead to.
+	foreach ( $extensions as $slug => $extension ) {
+		$extensions[$slug]['url'] = add_query_arg( array(
+			'utm_source'   => 'ditty',
+			'utm_medium'   => 'plugin',
+			'utm_campaign' => 'extensions_page',
+			'utm_content'  => $slug,
+		), $extension['url'] );
+	}
 	$extensions = apply_filters( 'ditty_extensions', $extensions );
 	$extensions = ditty_legacy_extensions( $extensions );
 	ksort( $extensions );
