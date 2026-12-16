@@ -97,6 +97,35 @@ class Ditty_API {
 	}
 
 	/**
+	 * Check that the current user may save an existing Ditty post
+	 *
+	 * The post must exist and be of the expected type, and a post that belongs
+	 * to another author needs the "edit others" capability. The author is
+	 * always compared with the logged-in user, never with a user ID sent in the
+	 * request.
+	 *
+	 * @access private
+	 * @since  3.1.76
+	 */
+	private function existing_post_permissions_check( $post_id, $new_id, $post_type, $others_cap, $others_message ) {
+		if ( empty( $post_id ) || $new_id === $post_id ) {
+			return true;
+		}
+
+		$post = get_post( absint( $post_id ) );
+		if ( ! $post || $post_type !== $post->post_type || (string) $post->ID !== (string) $post_id ) {
+			return new WP_Error( 'rest_forbidden', esc_html__( 'Sorry, you are not allowed to edit this item.', 'ditty-news-ticker' ), array( 'status' => 403 ) );
+		}
+
+		$author = intval( $post->post_author );
+		if ( 0 !== $author && get_current_user_id() !== $author && ! current_user_can( $others_cap ) ) {
+			return new WP_Error( 'rest_forbidden', $others_message, array( 'status' => 403 ) );
+		}
+
+		return true;
+	}
+
+	/**
 	 * Check the Ditty permissions of the user
 	 *
 	 * @access public
@@ -105,22 +134,18 @@ class Ditty_API {
 	public function save_ditty_permissions_check( $request ) {
 		$params = $request->get_params();
 		$apiData = isset( $params['apiData'] ) ? $params['apiData'] : array();
-		$userId = isset( $apiData['userId'] ) ? $apiData['userId'] : 0;
 		$ditty_id = isset( $apiData['id'] ) ? $apiData['id'] : 0;
 
-    if ( ! current_user_can( 'edit_dittys' ) ) {
+		if ( ! current_user_can( 'edit_dittys' ) ) {
 			return new WP_Error( 'rest_forbidden', esc_html__( 'Sorry, you are not allowed to edit Ditty.', 'ditty-news-ticker' ), array( 'status' => 403 ) );
 		}
-		
-		if ( 'ditty-new' != $ditty_id ) {
-			$ditty_post = get_post( $ditty_id );
-			$ditty_author = $ditty_post->post_author;
-			if ( 0 != $ditty_author && $userId != $ditty_author && ! current_user_can( 'edit_others_dittys' ) ) {
-				return new WP_Error( 'rest_forbidden', esc_html__( "Sorry, you are not allowed to edit other authors' Ditty.", 'ditty-news-ticker' ), array( 'status' => 403 ) );
-			}
+
+		// A Ditty save without an ID would update items with no Ditty to check them against.
+		if ( empty( $ditty_id ) ) {
+			return new WP_Error( 'rest_forbidden', esc_html__( 'Sorry, you are not allowed to edit this item.', 'ditty-news-ticker' ), array( 'status' => 403 ) );
 		}
 
-		return true;
+		return $this->existing_post_permissions_check( $ditty_id, 'ditty-new', 'ditty', 'edit_others_dittys', esc_html__( "Sorry, you are not allowed to edit other authors' Ditty.", 'ditty-news-ticker' ) );
 	}
 
 	/**
@@ -131,23 +156,15 @@ class Ditty_API {
 	 */
 	public function save_display_permissions_check( $request ) {
 		$params = $request->get_params();
-		$apiData = isset( $params['apiData'] ) ? $params['apiData'] : array();	
-		$userId = isset( $apiData['userId'] ) ? $apiData['userId'] : 0;
+		$apiData = isset( $params['apiData'] ) ? $params['apiData'] : array();
 		$display = isset( $apiData['display'] ) ? $apiData['display'] : [];
 		$display_id = isset( $display['id'] ) ? $display['id'] : 0;
-		
-		if ( 'ditty_display-new' != $display_id ) {
-			$display_post = get_post( $display_id );
-			$display_author = $display_post->post_author;
-			if ( 0 != $display_author && $userId != $display_author && ! current_user_can( 'edit_others_ditty_displays' ) ) {
-				return new WP_Error( 'rest_forbidden', esc_html__( "Sorry, you are not allowed to edit other authors' Displays.", 'ditty-news-ticker' ), array( 'status' => 403 ) );
-			}
-		}
 
 		if ( ! current_user_can( 'edit_ditty_displays' ) ) {
 			return new WP_Error( 'rest_forbidden', esc_html__( 'Sorry, you are not allowed to edit Displays.', 'ditty-news-ticker' ), array( 'status' => 403 ) );
 		}
-		return true;
+
+		return $this->existing_post_permissions_check( $display_id, 'ditty_display-new', 'ditty_display', 'edit_others_ditty_displays', esc_html__( "Sorry, you are not allowed to edit other authors' Displays.", 'ditty-news-ticker' ) );
 	}
 
 	/**
@@ -159,22 +176,14 @@ class Ditty_API {
 	public function save_layout_permissions_check( $request ) {
 		$params = $request->get_params();
 		$apiData = isset( $params['apiData'] ) ? $params['apiData'] : array();
-		$userId = isset( $apiData['userId'] ) ? $apiData['userId'] : 0;
 		$layout = isset( $apiData['layout'] ) ? $apiData['layout'] : [];
 		$layout_id = isset( $layout['id'] ) ? $layout['id'] : 0;
-		
-		if ( 'ditty_layout-new' != $layout_id ) {
-			$layout_post = get_post( $layout_id );
-			$layout_author = $layout_post->post_author;
-			if ( 0 != $layout_author && $userId != $layout_author && ! current_user_can( 'edit_others_ditty_layouts' ) ) {
-				return new WP_Error( 'rest_forbidden', esc_html__( "Sorry, you are not allowed to edit other authors' Layouts.", 'ditty-news-ticker' ), array( 'status' => 403 ) );
-			}
-		}
-		
+
 		if ( ! current_user_can( 'edit_ditty_layouts' ) ) {
 			return new WP_Error( 'rest_forbidden', esc_html__( 'Sorry, you are not allowed to edit Layouts.', 'ditty-news-ticker' ), array( 'status' => 403 ) );
 		}
-		return true;
+
+		return $this->existing_post_permissions_check( $layout_id, 'ditty_layout-new', 'ditty_layout', 'edit_others_ditty_layouts', esc_html__( "Sorry, you are not allowed to edit other authors' Layouts.", 'ditty-news-ticker' ) );
 	}
 
 	/**

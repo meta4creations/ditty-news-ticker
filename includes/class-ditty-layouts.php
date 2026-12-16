@@ -711,7 +711,8 @@ class Ditty_Layouts {
 	 * @param   array
 	 */
 	public function save( $data ) {	
-		$userId = isset( $data['userId'] ) ? $data['userId'] : 0;
+		// Always the logged-in user: a user ID sent with the request is not trusted.
+		$userId = get_current_user_id();
 		$title = isset( $data['title'] ) ? sanitize_text_field( $data['title'] ) : false;
 		$description = isset( $data['description'] ) ? $data['description'] : false;
 		$status = isset( $data['status'] ) ? esc_attr( $data['status'] ) : false;

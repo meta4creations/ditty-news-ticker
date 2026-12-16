@@ -714,6 +714,23 @@ class Ditty_Singles {
 	}
 
 	/**
+	 * Check that a saved item belongs to the given Ditty
+	 *
+	 * @access  private
+	 * @since   3.1.76
+	 * @param   string|int $item_id
+	 * @param   int        $ditty_id
+	 * @return  bool
+	 */
+	private function item_belongs_to_ditty( $item_id, $ditty_id ) {
+		if ( '' === $item_id || null === $item_id || ! is_numeric( $item_id ) ) {
+			return false;
+		}
+		$item_ditty_id = Ditty()->db_items->get_column( 'ditty_id', $item_id );
+		return null !== $item_ditty_id && intval( $item_ditty_id ) === intval( $ditty_id );
+	}
+
+	/**
 	 * Save a Ditty
 	 *
 	 * @access  public
@@ -721,7 +738,8 @@ class Ditty_Singles {
 	 * @param   array
 	 */
 	public function save( $data ) {	
-		$userId = isset( $data['userId'] ) ? $data['userId'] : 0;
+		// Always the logged-in user: a user ID sent with the request is not trusted.
+		$userId = get_current_user_id();
 		$id = isset( $data['id'] ) ? $data['id'] : 0;
 		$is_new_ditty = ( 'ditty-new' === $id );
 		$items = isset( $data['items'] ) ? $data['items'] : array();
@@ -800,12 +818,16 @@ class Ditty_Singles {
 					$item = ( array ) $item;
 				}
 				
-				// Set the Ditty ID of new Ditty
-				if ( $is_new_ditty ) {
-					$item['ditty_id'] = $id;
-				}
+				// Items always belong to the Ditty being saved
+				$item['ditty_id'] = $id;
 
-				$item_id = $item['item_id'];
+				$item_id = isset( $item['item_id'] ) ? $item['item_id'] : '';
+
+				// Only update existing items that already belong to this Ditty
+				if ( false === strpos( (string) $item_id, 'new-' ) && ! $this->item_belongs_to_ditty( $item_id, $id ) ) {
+					$errors['items'][$item_id] = $item;
+					continue;
+				}
 
 				// Set the modified date of the item
 				if ( isset( $item['item_value'] ) ) {
@@ -921,6 +943,14 @@ class Ditty_Singles {
 		// Delete items
 		if ( is_array( $deletedItems ) && count( $deletedItems ) > 0 ) {
 			foreach ( $deletedItems as $i => $deletedItem ) {
+				$deleted_item_id = isset( $deletedItem['item_id'] ) ? $deletedItem['item_id'] : '';
+				if ( ! $this->item_belongs_to_ditty( $deleted_item_id, $id ) ) {
+					if ( ! isset( $errors['deletedItems'] ) ) {
+						$errors['deletedItems'] = [];
+					}
+					$errors['deletedItems'][] = $deletedItem;
+					continue;
+				}
 				ditty_item_delete_all_meta( $deletedItem['item_id'] );
 				if ( Ditty()->db_items->delete( $deletedItem['item_id'] ) ) {
 					if ( ! isset( $updates['deletedItems'] ) ) {

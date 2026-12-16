@@ -5,7 +5,7 @@ Tags: responsive slider, content slider, post slider, news ticker, post ticker
 Requires at least: 6.2
 Requires PHP: 7.4
 Tested up to: 7.1.4
-Stable tag: 3.1.75
+Stable tag: 3.1.76
 License: GPL2
 
 Ditty offers a range of content display options, including its signature news ticker and customizable layouts.
@@ -134,6 +134,11 @@ Please report security bugs found in the source code of the Ditty plugin through
 15. Advanced Settings
 
 == Changelog ==
+
+= 3.1.76 [unreleased] =
+* Security fix: saving in the Ditty editor now checks the logged-in user instead of a user ID sent by the browser, so users without the "edit others" capability can't edit other authors' Dittys, Displays or Layouts
+* Security fix: the editor only saves Ditty, Display and Layout posts, and only updates or deletes items that belong to the Ditty being saved
+* New Dittys, Displays and Layouts are always credited to the logged-in user
 
 = 3.1.75 [unreleased] =
 * Sliders, Lists and Grids with paging can now be swiped with a mouse drag as well as touch; a swipe no longer opens the link under it
