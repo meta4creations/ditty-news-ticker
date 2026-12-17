@@ -4,7 +4,7 @@ Donate link: https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_i
 Tags: responsive slider, content slider, post slider, news ticker, post ticker
 Requires at least: 6.2
 Requires PHP: 7.4
-Tested up to: 7.1.4
+Tested up to: 7.2
 Stable tag: 3.1.76
 License: GPL2
 
@@ -135,12 +135,12 @@ Please report security bugs found in the source code of the Ditty plugin through
 
 == Changelog ==
 
-= 3.1.76 [unreleased] =
+= 3.1.76 [2026-12-16] =
 * Security fix: saving in the Ditty editor now checks the logged-in user instead of a user ID sent by the browser, so users without the "edit others" capability can't edit other authors' Dittys, Displays or Layouts
 * Security fix: the editor only saves Ditty, Display and Layout posts, and only updates or deletes items that belong to the Ditty being saved
 * New Dittys, Displays and Layouts are always credited to the logged-in user
 
-= 3.1.75 [unreleased] =
+= 3.1.75 [2026-12-16] =
 * Sliders, Lists and Grids with paging can now be swiped with a mouse drag as well as touch; a swipe no longer opens the link under it
 * Added filters that let Ditty One take over Dittys once they are switched over to it
 * Fixed a fatal error with Ditty Pro 1.0.2
